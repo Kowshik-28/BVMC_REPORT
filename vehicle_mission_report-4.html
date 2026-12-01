@@ -2601,21 +2601,38 @@
   <!-- PERSISTENT STATE DATA (For loading if pre-saved) -->
   <script type="application/json" id="vehicles-json-state">
   {
-  "global_duration": "01-11-2026 to 15-11-2026",
+  "global_duration": "16-11-2026 to 30-11-2026",
   "vehicles": {
     "MD9GBUE23DC341063": {
       "vin": "MD9GBUE23DC341063",
       "nickname": "P6 Vehicle (14-12-2025)",
       "location": "P26H+WR, Glenn, CA 95943, United States",
       "mode": "Non-Autonomous",
-      "status": "inactive",
-      "issues": [],
-      "issue_details": [],
-      "timestamp": "on 22.09.2026(Location: P26H+WR, Glenn, CA 95943, United States)",
-      "vt_box_time": "",
-      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=now-24h&to=now&timezone=browser&var-VIN=MD9GBUE23DC341063&var-NickName=P6%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=IST%20UTC%2B5:30&viewPanel=panel-83",
+      "status": "mdm_issue",
+      "issues": [
+        "MDM/VT-Box is ON, but no data is received."
+      ],
+      "issue_details": [
+        {
+          "id": "mmx4n07afutgv",
+          "issue": "MDM/VT-Box is ON, but no data is received.",
+          "description": "On 20-11-2026, the MDM was ON for 10 minutes, but no vehicle data or location updates were received.",
+          "period": "20-11-2026",
+          "occurrences": "10 mins",
+          "component": "MDM",
+          "reported_by": "BVMC",
+          "severity": "Medium",
+          "rca": "The vehicle must remain ON for at least 20 minutes to verify data reception. If data is still not received, the application needs to be relaunched.",
+          "responsible_team": "Data Scouting",
+          "customer_feedback": "",
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-20T08:00:00.000Z&to=2026-11-21T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE23DC341063&var-NickName=P6%20Vehicle&var-Measurement1=controller_motor_status_1_REAR&var-Measurement2=bms_battery_usage&var-FIELD1=motorcontroller_1_distance_travelled&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_check"
+        }
+      ],
+      "timestamp": "",
+      "vt_box_time": "Not Available",
+      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-20T08:00:00.000Z&to=2026-11-21T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE23DC341063&var-NickName=P6%20Vehicle&var-Measurement1=controller_motor_status_1_REAR&var-Measurement2=bms_battery_usage&var-FIELD1=motorcontroller_1_distance_travelled&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-110",
       "distance": "Nil",
-      "duration": "Nil",
+      "duration": "10 mins",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.2.0"
@@ -2668,8 +2685,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "0.34",
-      "duration": "5.53 mins",
+      "distance": "0.18",
+      "duration": "49.4 mins",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.5.0"
