@@ -30,6 +30,21 @@ def test_customer_portal_public_access():
     assert "Fleet Mission Reports" in response.text
     assert "Report Periods" in response.text
 
+def test_analytics_page_public_access():
+    """Analytics dashboard is public and loads its data from /api/reports."""
+    response = client.get("/analytics")
+    assert response.status_code == 200
+    assert "Fleet Analytics" in response.text
+    assert "/api/reports" in response.text
+    # Customer portal links to it
+    assert 'href="/analytics"' in client.get("/").text
+
+def test_reports_json_is_valid():
+    """reports.json must stay valid JSON (no leftover merge-conflict markers)."""
+    with open(app_module.REPORTS_JSON_PATH, encoding="utf-8") as f:
+        data = json.load(f)
+    assert isinstance(data, list)
+
 def test_api_reports_list():
     """Reports API should return array sorted newest first."""
     response = client.get("/api/reports")

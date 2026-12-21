@@ -436,7 +436,7 @@
           "id": "mmwkn26xslmkm",
           "issue": "MDM/VT-Box is on but no data",
           "description": "VT_Box came online on 24th Nov 2026, and data reception resumed from that day.",
-          "period": "6 months",
+          "period": "15 days",
           "occurrences": "Continous",
           "component": "MDM",
           "reported_by": "BVMC",
@@ -825,7 +825,7 @@
     "MD9GBUE2XFC341029": {
       "vin": "MD9GBUE2XFC341029",
       "nickname": "P54 Vehicle",
-      "location": "South Lexington Street, Delano, Kern County, California, 93215, United States",
+      "location": "1441, South Lexington Street, Delano, Kern County, California, 93215, United States",
       "mode": "Non-Autonomous",
       "status": "healthy",
       "issues": [],
@@ -907,13 +907,13 @@
         {
           "id": "mmx62dfvlos8h",
           "issue": "auxilary_battery_voltage",
-          "description": "Voltage got down for 5 seconds and came back to normal",
+          "description": "Voltage got down for 5 seconds and came back to normal. Date's: 16th Nov- 05:51:00 to 06:52:55, 17th Nov- 05:38:00 to 06:09:30.",
           "period": "16th to 18th Nov",
           "occurrences": "3 days",
           "component": "BMS",
           "reported_by": "BVMC",
           "severity": "Medium",
-          "rca": "They might have been using the tipper, which could have caused the voltage drop before it returned to normal.",
+          "rca": "The voltage drop may have been caused by tipper usage. Testing is ongoing to confirm.",
           "responsible_team": "PTE",
           "customer_feedback": "",
           "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-bmsHMIV2/bvmc-team-vtbox-data-dashboard-developer?orgId=1&var-VIN=MD9GBUE21FC341033&from=2026-11-16T13:51:00.000Z&to=2026-11-16T13:51:25.000Z&timezone=America%2FLos_Angeles&var-Measurement1=controller_motor_status_1_REAR&var-Measurement1=bms_battery_usage&var-Measurement2=BMS_Cell_Resistance&var-FIELD1=motorcontroller_1_distance_travelled&var-FIELD1=battery_current&var-Field2=High_Intres_Id&var-torque_or_speed_mode=Speed&var-mc1_checksum="
@@ -932,7 +932,7 @@
     "MD9GBUE23FC341034": {
       "vin": "MD9GBUE23FC341034",
       "nickname": "P59 Vehicle",
-      "location": "22579, Snow Road, Kern County, California, 93314, United States",
+      "location": "6352, Mayer Avenue, Kern County, California, 93314, United States",
       "mode": "Non-Autonomous",
       "status": "unhealthy",
       "issues": [
@@ -942,23 +942,23 @@
         {
           "id": "mmwm1ip8ykkad",
           "issue": "auxilary_battery_voltage",
-          "description": "The vehicle requires further monitoring, as the auxiliary battery voltage dropped below the 10.9 V threshold on 74 occasions.",
-          "period": "1 to 14th Nov",
-          "occurrences": "74 times",
+          "description": "Voltage got down for 8 seconds and came back to normal. Date's: 16th Nov- 09:33:50 to 09:34:24, 17th Nov- 10:05:25 to 10:06:43, 20th Nov- 09:42:30 to 12:46:02 & 23rd Nov- 10:41:37 to  14:45:07.",
+          "period": "16 to 24th Nov",
+          "occurrences": "174 times",
           "component": "BMS",
           "reported_by": "BVMC",
           "severity": "Medium",
-          "rca": "Further analysis is required to identify whether the drops are caused by battery degradation, excessive parasitic load, or an issue with the DC-DC charging system",
+          "rca": "The voltage drop may have been caused by tipper usage. Testing is ongoing to confirm.",
           "responsible_team": "PTE",
           "customer_feedback": "",
-          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-08T18:35:04.000Z&to=2026-11-08T18:35:30.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE23FC341034&var-NickName=P59%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offse"
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T17:33:48.000Z&to=2026-11-16T17:34:28.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE23FC341034&var-NickName=P59%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offse"
         }
       ],
       "timestamp": "",
       "vt_box_time": "",
-      "grafana_url": "",
-      "distance": "140.51",
-      "duration": "5.23 days",
+      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-20T17:42:30.000Z&to=2026-11-20T20:46:02.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE23FC341034&var-NickName=P59%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-61",
+      "distance": "84.28",
+      "duration": "3.44 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -975,8 +975,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "107.67",
-      "duration": "5.16 hours",
+      "distance": "0.01",
+      "duration": "2.30 hours",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -993,8 +993,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "0.24",
-      "duration": "5.64 days",
+      "distance": "0.22",
+      "duration": "7.01 hours",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -1011,8 +1011,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "4.38",
-      "duration": "4.49 days",
+      "distance": "0.04",
+      "duration": "1.27 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0",
@@ -1027,7 +1027,8 @@
       "status": "unhealthy",
       "issues": [
         "High_voltage_isolation_fault",
-        "auxilary_battery_voltage"
+        "auxilary_battery_voltage",
+        "BMS_input_power_supply_fault"
       ],
       "issue_details": [
         {
@@ -1047,23 +1048,37 @@
         {
           "id": "mmvcbbpkq2v5e",
           "issue": "auxilary_battery_voltage",
-          "description": "The DC-DC converter stopped reporting data after 15 October 2026. On 19 October, the auxiliary battery voltage dropped to approximately 5 V. DC-DC data resumed after the vehicle was driven recently.",
+          "description": "The DC-DC converter stopped reporting data after 18 Nov 2026. On 16th and 19th Nov, the auxiliary battery voltage dropped to approximately 5 V. DC-DC data resumed after the vehicle was driven recently.",
           "period": "2 months",
-          "occurrences": "Continous",
+          "occurrences": "51601 times",
           "component": "BMS",
           "reported_by": "BVMC",
           "severity": "High",
           "rca": "The issue is suspected to be related to LV battery ageing. However, the exact root cause is yet to be confirmed.",
           "responsible_team": "PTE",
           "customer_feedback": "The U.S. team contacted the customer (US Citrus / Mani Skaria). No abnormalities were reported, and the vehicle is functioning normally. Further monitoring is required.",
-          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-10-19T09:28:24.182Z&to=2026-10-21T13:03:39.985Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341039&var-NickName=T10%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offse"
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T08:00:00.000Z&to=2026-12-01T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341039&var-NickName=T10%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offse"
+        },
+        {
+          "id": "mmx75q4m0tsbs",
+          "issue": "BMS_input_power_supply_fault",
+          "description": "Input Power Supply Fault (DTC P0A05) occurs when the BMS detects unstable, out-of-range, or mismatched input power\u2014typically when input voltage drops below 9V DC for more than 5 seconds or exceeds 30V DC.",
+          "period": "16th to 20th Nov",
+          "occurrences": "4 days",
+          "component": "Other",
+          "reported_by": "BVMC",
+          "severity": "High",
+          "rca": "The issue may have been caused by one of the following: - Weak or discharged auxiliary battery - High-resistance connections - Blown or high-resistance power fuse - Remote module power supply issues",
+          "responsible_team": "PTE",
+          "customer_feedback": "US Citrus/Mani Skaria - Have not heard back.",
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T08:00:00.000Z&to=2026-11-21T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341039&var-NickName=T10%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offse"
         }
       ],
       "timestamp": "",
       "vt_box_time": "",
-      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-10-19T09:28:24.182Z&to=2026-10-21T13:03:39.985Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341039&var-NickName=T10%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-37",
-      "distance": "153.82",
-      "duration": "6.55 days",
+      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T08:00:00.000Z&to=2026-11-21T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341039&var-NickName=T10%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-35",
+      "distance": "109.77",
+      "duration": "4.29 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.2.0"
@@ -1097,43 +1112,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-10-11T07:00:00.000Z&to=2026-10-12T06:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE26DC341042&var-NickName=T11%20Vehicle&var-Measurement1=controller_motor_status_1_REAR&var-Measurement2=bms_battery_weather&var-FIELD1=motorcontroller_1_distance_travelled&var-mc1_checksum=&var-mc2_checksum=&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&var-Field2=battery_soc&viewPanel=panel-38",
-      "distance": "102.07",
-      "duration": "3.81 days",
-      "versions": {
-        "VT_BOX Version": "nil",
-        "VCU Firmware Version": "nil"
-      }
-    },
-    "MD9GBUE27DC341003": {
-      "vin": "MD9GBUE27DC341003",
-      "nickname": "US HC Fargo",
-      "location": "McCauley Estate Vineyards, 2525, Sunset Road, Brentwood, Contra Costa County, California, 94513, United States",
-      "mode": "Autonomous",
-      "status": "unhealthy",
-      "issues": [
-        "Only BMS data is coming"
-      ],
-      "issue_details": [
-        {
-          "id": "mmvccg3jvlrr9",
-          "issue": "Only BMS data is coming",
-          "description": "The vehicle is running an older software version, so version details are unavailable. We can monitor only BMS data, limiting our ability to diagnose EPAS, motor, and DC-DC issues.",
-          "period": "4 months",
-          "occurrences": "Continous",
-          "component": "Other",
-          "reported_by": "BVMC",
-          "severity": "Medium",
-          "rca": "The update can be completed when the customer brings the vehicle to the service center.",
-          "responsible_team": "Vehicle Support and Service Engineer",
-          "customer_feedback": "",
-          "grafana_url": ""
-        }
-      ],
-      "timestamp": "",
-      "vt_box_time": "",
-      "grafana_url": "",
-      "distance": "nil",
-      "duration": "10.1 hours",
+      "distance": "41.42",
+      "duration": "1.95 days",
       "versions": {
         "VT_BOX Version": "nil",
         "VCU Firmware Version": "nil"
@@ -1160,7 +1140,7 @@
     "MD9GBUE24DC341069": {
       "vin": "MD9GBUE24DC341069",
       "nickname": "P12 Vehicle",
-      "location": "South Willow Street, Ravenna, Fannin County, Texas, 75476, United States",
+      "location": "State Highway 130, Austin, Travis County, Texas, 78714, United States",
       "mode": "Autonomous",
       "status": "healthy",
       "issues": [],
@@ -1168,8 +1148,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "9.17",
-      "duration": "2.32 weeks",
+      "distance": "0",
+      "duration": "2.64 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.3.0"
@@ -1180,14 +1160,31 @@
       "nickname": "T7 Vehicle",
       "location": "Travis County, Texas, 78617, United States",
       "mode": "Autonomous",
-      "status": "inactive",
-      "issues": [],
-      "issue_details": [],
-      "timestamp": "27-10-2026(Location: Travis County, Texas, 78617, United States)",
+      "status": "unhealthy",
+      "issues": [
+        "Correct the VIN from MD9GBUE20DC341036Y to MD9GBUE20DC341036"
+      ],
+      "issue_details": [
+        {
+          "id": "mmx79emzx5egh",
+          "issue": "Correct the VIN from MD9GBUE20DC341036Y to MD9GBUE20DC341036",
+          "description": "During application launch, an additional character ('Y') was appended to the vehicle's VIN. The VIN needs to be corrected to the original value, MD9GBUE20DC341036, and the application should retain the correct VIN when the vehicle comes online.",
+          "period": "2 month",
+          "occurrences": "Continous",
+          "component": "MDM",
+          "reported_by": "BVMC",
+          "severity": "Medium",
+          "rca": "The issue occurs during application launch. The application needs to be reflashed and tested to verify the fix.",
+          "responsible_team": "Data Scouting",
+          "customer_feedback": "",
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T08:00:00.000Z&to=2026-12-01T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE20DC341036y&var-NickName=&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_"
+        }
+      ],
+      "timestamp": "",
       "vt_box_time": "",
-      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-10-26T13:38:04.765Z&to=2026-10-26T18:02:16.089Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE20DC341036y&var-NickName=&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7",
-      "distance": "Nil",
-      "duration": "Nil",
+      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-16T08:00:00.000Z&to=2026-12-01T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE20DC341036y&var-NickName=&var-Measurement1=bms_battery_weather&var-Measurement2=bms_battery_usage&var-FIELD1=auxilary_battery_voltage&var-Field2=battery_current&var-mc1_checksum=2513&var-mc2_checksum=AB4A&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-61",
+      "distance": "2.98",
+      "duration": "3 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.3.0"
@@ -1216,7 +1213,7 @@
       "nickname": "P60 Vehicle",
       "location": "2934, Falcon Drive, Madera, Madera County, California, 93637, United States",
       "mode": "Non-Autonomous",
-      "status": "mdm_issue",
+      "status": "unhealthy",
       "issues": [
         "data loss"
       ],
@@ -1224,23 +1221,23 @@
         {
           "id": "mmwm2xl36e0ne",
           "issue": "data loss",
-          "description": "104 KM to 141 KM in between distance data was missing.",
-          "period": "03 days",
-          "occurrences": "12 hours",
-          "component": "Other",
+          "description": "24th to 25th No data came like BMS, DCDC, Motor or EPAS",
+          "period": "02 days",
+          "occurrences": "14 hours",
+          "component": "MDM",
           "reported_by": "BVMC",
           "severity": "Medium",
           "rca": "further check is needed with the data scouting team. To not make to the further loss",
           "responsible_team": "Data scouting",
           "customer_feedback": "",
-          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-03T08:00:00.000Z&to=2026-11-07T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE25FC341035&var-NickName=P60%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=controller_motor_status_1_REAR&var-FIELD1=auxilary_battery_voltage&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_sc"
+          "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-24T22:41:07.343Z&to=2026-11-26T00:14:50.410Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE25FC341035&var-NickName=P60%20Vehicle&var-Measurement1=controller_motor_status_1_REAR&var-Measurement2=bms_battery_usage&var-FIELD1=motorcontroller_1_distance_travelled&var-Field2=battery_current&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_chec"
         }
       ],
       "timestamp": "",
-      "vt_box_time": "03-11-2026 23:58:00 to 04-11-2026 15:46:00",
-      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-03T08:00:00.000Z&to=2026-11-07T07:59:59.000Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE25FC341035&var-NickName=P60%20Vehicle&var-Measurement1=bms_battery_weather&var-Measurement2=controller_motor_status_1_REAR&var-FIELD1=auxilary_battery_voltage&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-61",
-      "distance": "Nil",
-      "duration": "4 days",
+      "vt_box_time": "",
+      "grafana_url": "https://grafana.bosonmotors.com/d/e74b43a6-cf76-4e99-8d01-hgehehr/vehicle-support-team-developer?orgId=1&from=2026-11-24T22:41:07.343Z&to=2026-11-26T00:14:50.410Z&timezone=America%2FLos_Angeles&var-VIN=MD9GBUE25FC341035&var-NickName=P60%20Vehicle&var-Measurement1=controller_motor_status_1_REAR&var-Measurement2=bms_battery_usage&var-FIELD1=motorcontroller_1_distance_travelled&var-Field2=battery_current&var-mc1_checksum=6E4A&var-mc2_checksum=D85E&var-torque_or_speed_mode=Speed&var-bms_profile_checksum=ADE2&var-ccl_offset=0&var-ccl_scale_factor=1&var-dcl_scale_factor=1&var-timezone=PDT%20UTC-7&viewPanel=panel-61",
+      "distance": "1.65",
+      "duration": "1.03 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -1251,31 +1248,14 @@
       "nickname": "P63 Vehicle",
       "location": "2934, Falcon Drive, Madera, Madera County, California, 93637, United States",
       "mode": "Non-Autonomous",
-      "status": "unhealthy",
-      "issues": [
-        "Main contactor not clicking"
-      ],
-      "issue_details": [
-        {
-          "id": "mmwmd0h071dcn",
-          "issue": "Main contactor not clicking",
-          "description": "Can ids are missing and motor is also not worked",
-          "period": "2 days",
-          "occurrences": "",
-          "component": "Motor",
-          "reported_by": "Vehicle Support and Service Engineer",
-          "severity": "Low",
-          "rca": "The green connector on the CAN isolator receiver was not fully tightened, preventing access to the vehicle interface page and fault information on the DVT in Key Position 2.",
-          "responsible_team": "NPD",
-          "customer_feedback": "",
-          "grafana_url": ""
-        }
-      ],
+      "status": "healthy",
+      "issues": [],
+      "issue_details": [],
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "62.30",
-      "duration": "16.4 hours",
+      "distance": "0.59",
+      "duration": "2.52 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -1292,8 +1272,8 @@
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "1.04",
-      "duration": "3.14 days",
+      "distance": "0.09",
+      "duration": "3.22 days",
       "versions": {
         "VT_BOX Version": "1.2.2",
         "VCU Firmware Version": "2.6.0"
@@ -1304,17 +1284,71 @@
       "nickname": "US HC Yuba",
       "location": "McCauley Estate Vineyards, Sunset Road, Brentwood, Contra Costa County, California, United States",
       "mode": "Autonomous",
+      "status": "inactive",
+      "issues": [],
+      "issue_details": [],
+      "timestamp": "11-11-2026(Location: McCauley Estate Vineyards, Sunset Road, Brentwood, Contra Costa County, California, United States)",
+      "vt_box_time": "",
+      "grafana_url": "",
+      "distance": "Nil",
+      "duration": "Nil",
+      "versions": {
+        "VT_BOX Version": "",
+        "VCU Firmware Version": ""
+      }
+    },
+    "MD9GBUE26HC341001": {
+      "vin": "MD9GBUE26HC341001",
+      "nickname": "P66",
+      "location": "2934, Falcon Drive, Madera, Madera County, California, 93637, United States",
+      "mode": "Non-Autonomous",
       "status": "healthy",
       "issues": [],
       "issue_details": [],
       "timestamp": "",
       "vt_box_time": "",
       "grafana_url": "",
-      "distance": "nil",
-      "duration": "10.3 hours",
+      "distance": "3.39",
+      "duration": "4.98 days",
       "versions": {
-        "VT_BOX Version": "",
-        "VCU Firmware Version": ""
+        "VT_BOX Version": "1.2.2",
+        "VCU Firmware Version": "2.6.0"
+      }
+    },
+    "MD9GBUE28HC341002": {
+      "vin": "MD9GBUE28HC341002",
+      "nickname": "P67",
+      "location": "2934, Falcon Drive, Madera, Madera County, California, 93637, United States",
+      "mode": "Non-Autonomous",
+      "status": "healthy",
+      "issues": [],
+      "issue_details": [],
+      "timestamp": "",
+      "vt_box_time": "",
+      "grafana_url": "",
+      "distance": "0",
+      "duration": "2.65 hours",
+      "versions": {
+        "VT_BOX Version": "1.2.2",
+        "VCU Firmware Version": "2.6.0"
+      }
+    },
+    "MD9GBUE2XHC341003": {
+      "vin": "MD9GBUE2XHC341003",
+      "nickname": "P68",
+      "location": "2934, Falcon Drive, Madera, Madera County, California, 93637, United States",
+      "mode": "Non-Autonomous",
+      "status": "healthy",
+      "issues": [],
+      "issue_details": [],
+      "timestamp": "",
+      "vt_box_time": "",
+      "grafana_url": "",
+      "distance": "0",
+      "duration": "7.71 mins",
+      "versions": {
+        "VT_BOX Version": "1.2.2",
+        "VCU Firmware Version": "2.6.0"
       }
     }
   }

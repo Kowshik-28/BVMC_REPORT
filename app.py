@@ -1029,6 +1029,16 @@ async def customer_dashboard():
     return HTMLResponse(content="<h2>Boson Motor - Customer Portal</h2><p>index.html not found</p>", status_code=404)
 
 
+# 1b. Fleet Analytics Dashboard (Public, No Auth) — reads /api/reports client-side
+@app.get("/analytics", response_class=HTMLResponse)
+async def analytics_dashboard():
+    analytics_file = os.path.join(DIR_PATH, "fleet-mission-reports", "analytics.html")
+    if os.path.exists(analytics_file):
+        with open(analytics_file, "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    return HTMLResponse(content="<h2>Boson Motor - Fleet Analytics</h2><p>analytics.html not found</p>", status_code=404)
+
+
 # 2. Owner Login Page
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request, next: Optional[str] = None):

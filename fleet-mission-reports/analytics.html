@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boson Motor — Fleet Analytics</title>
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #1e293b;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #ea580c;
+    --accent-bg: #ffedd5;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --series-1: #257de0;
+    --spark: #94a3b8;
+    /* status (fixed, always shown with icon + label) */
+    --st-healthy: #0aac23;
+    --st-inactive: #94a3b8;
+    --st-mdm: #fbb315;
+    --st-unhealthy: #dc3c3d;
+    /* severity */
+    --sev-high: #dc3c3d;
+    --sev-medium: #fbb315;
+    --sev-low: #257de0;
+    --sev-none: #cbd5e1;
+    --good-text: #006c10;
+    --bad-text: #b42318;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  /* Header */
+  .topnav {
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 28px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topnav img { height: 40px; width: auto; display: block; }
+  .topnav .title { display: flex; flex-direction: column; }
+  .topnav .title strong { font-size: 17px; letter-spacing: -0.2px; }
+  .topnav .title span { font-size: 12px; color: #94a3b8; }
+  .topnav nav { margin-left: auto; display: flex; gap: 6px; }
+  .topnav nav a {
+    color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600;
+    padding: 7px 12px; border-radius: 6px;
+  }
+  .topnav nav a:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .topnav nav a.active { background: var(--accent); color: #fff; }
+
+  /* Filters */
+  .filters {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    position: sticky;
+    top: 68px;
+    z-index: 20;
+  }
+  .filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .filters select, .filters input[type="search"] {
+    font: inherit; font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 500;
+    color: var(--text); background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; min-width: 130px;
+  }
+  .filters .check { flex-direction: row; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; padding-bottom: 7px; }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: var(--text);
+    border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.small { padding: 3px 9px; font-size: 12px; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 60px; }
+  .scope-note { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
+
+  section { margin-bottom: 26px; }
+  .sec-head { margin-bottom: 10px; }
+  .sec-head h2 { margin: 0; font-size: 17px; letter-spacing: -0.2px; }
+  .sec-head p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .card h3 { margin: 0; font-size: 14px; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  .grid-2.even { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 980px) { .grid-2, .grid-2.even { grid-template-columns: 1fr; } }
+
+  /* Takeaways */
+  .bottom-line {
+    background: var(--navy); color: #fff; border-radius: 10px; padding: 14px 18px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  }
+  .bottom-line strong { font-size: 15px; }
+  .bottom-line .count { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #e2e8f0; }
+  .bottom-line .count i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .takeaways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .tk {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px 12px;
+    display: flex; flex-direction: column; gap: 8px; border-top-width: 4px;
+  }
+  .tk.bad { border-top-color: var(--st-unhealthy); }
+  .tk.warn { border-top-color: var(--st-mdm); }
+  .tk.good { border-top-color: var(--st-healthy); }
+  .tk.info { border-top-color: var(--series-1); }
+  .tk .badge {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: var(--text);
+  }
+  .tk .badge i { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 10px; color: #fff; }
+  .tk.bad .badge i { background: var(--st-unhealthy); }
+  .tk.warn .badge i { background: var(--st-mdm); color: #0b0b0b; }
+  .tk.good .badge i { background: var(--st-healthy); }
+  .tk.info .badge i { background: var(--series-1); }
+  .tk .headline { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .tk .figure { display: flex; align-items: baseline; gap: 8px; }
+  .tk .figure b { font-size: 30px; font-weight: 650; letter-spacing: -0.5px; line-height: 1; }
+  .tk .figure span { color: var(--muted); font-size: 12px; }
+  .tk .row { font-size: 13px; line-height: 1.45; }
+  .tk .row .lbl { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 1px; }
+  .tk .row.todo { background: #f8fafc; border-radius: 6px; padding: 8px 10px; }
+  .tk .go { margin-top: auto; font-size: 12px; font-weight: 700; color: var(--accent); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; text-align: left; font-family: inherit; }
+  .tk .go:hover { text-decoration: underline; }
+
+  /* Stat tiles */
+  .tiles { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .tile .value { font-size: 28px; font-weight: 650; margin-top: 4px; letter-spacing: -0.5px; }
+  .tile.hero .value { font-size: 52px; line-height: 1.05; }
+  .tile .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .delta { font-size: 12px; font-weight: 700; margin-top: 4px; }
+  .delta.good { color: var(--good-text); }
+  .delta.bad { color: var(--bad-text); }
+  .delta.flat { color: var(--muted); }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  /* Charts */
+  .chart { width: 100%; position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font-family: inherit; }
+  .hit { fill: transparent; cursor: default; outline: none; }
+  .hit:hover, .hit:focus { fill: rgba(30,41,59,0.05); }
+
+  /* Horizontal bar rows */
+  .hrows { display: grid; gap: 4px; }
+  .hrow {
+    display: grid; grid-template-columns: minmax(110px, 190px) 1fr 54px 92px; gap: 10px; align-items: center;
+    padding: 5px 4px; border-radius: 6px; outline: none;
+  }
+  .hrow.nospark { grid-template-columns: minmax(110px, 210px) 1fr 54px; }
+  .hrow:hover, .hrow:focus { background: #f8fafc; }
+  .hrow .name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hrow .track { height: 14px; }
+  .hrow .bar { height: 14px; background: var(--series-1); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hrow .num { font-size: 13px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .hrow .num small { display: block; font-weight: 500; color: var(--muted); font-size: 11px; }
+
+  /* Segmented bar */
+  .segbar { display: flex; gap: 2px; height: 28px; margin: 6px 0 10px; }
+  .segbar div {
+    border-radius: 4px; display: flex; align-items: center; padding: 0 8px;
+    font-size: 12px; font-weight: 700; color: #fff; overflow: hidden; white-space: nowrap; outline: none;
+  }
+  .segbar div.dark-ink { color: #0b0b0b; }
+
+  /* Pills */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: var(--text); white-space: nowrap;
+  }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Tables */
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted);
+    font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  table.data td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data tbody tr.clickable { cursor: pointer; }
+  table.data tbody tr.clickable:hover, table.data tbody tr.clickable:focus { background: #f8fafc; outline: none; }
+  .table-wrap { overflow-x: auto; }
+  .muted { color: var(--muted); }
+  .vin { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--muted); }
+
+  /* Status strip */
+  .strip { display: flex; gap: 2px; }
+  .strip span {
+    width: 20px; height: 20px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: #fff;
+  }
+  .strip span.dark-ink { color: #0b0b0b; }
+  .strip span.none { background: #f1f5f9; color: #94a3b8; }
+
+  /* Playbook expand */
+  tr.detail td { background: #f8fafc; padding: 14px 16px; }
+  .playbook-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .playbook-detail { grid-template-columns: 1fr; } }
+  .playbook-detail h4 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+  .playbook-detail p { margin: 0 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; }
+  .more { text-align: center; margin-top: 10px; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; z-index: 100; pointer-events: none; display: none;
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.12); padding: 9px 11px; font-size: 12px; min-width: 150px; max-width: 280px;
+  }
+  #tip .t { font-weight: 700; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+  #tip .r { display: grid; grid-template-columns: 12px auto 1fr; gap: 7px; align-items: center; margin-top: 2px; }
+  #tip .r b { font-size: 13px; font-variant-numeric: tabular-nums; }
+  #tip .r span { color: var(--muted); }
+  #tip .key { width: 12px; height: 3px; border-radius: 2px; }
+
+  /* Drawer */
+  .drawer-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 60; display: none; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(640px, 100%); background: var(--bg); z-index: 61;
+    transform: translateX(100%); transition: transform 0.2s ease; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head { background: var(--navy); color: #fff; padding: 18px 22px; display: flex; justify-content: space-between; gap: 12px; }
+  .drawer-head h3 { margin: 0; font-size: 18px; }
+  .drawer-head .vin { color: #94a3b8; }
+  .drawer-head button { background: transparent; border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 6px; cursor: pointer; padding: 4px 10px; height: 30px; }
+  .drawer-body { overflow-y: auto; padding: 18px 22px; display: grid; gap: 12px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .facts div { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .facts small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+  .facts b { font-size: 15px; }
+  .period-card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .period-card .ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .period-card .ph strong { font-size: 13px; }
+  .issue-item { border-top: 1px solid #f1f5f9; margin-top: 10px; padding-top: 10px; }
+  .issue-item .iname { font-weight: 700; }
+  .issue-item p { margin: 4px 0 0; font-size: 13px; }
+  .issue-item .lbl { font-weight: 700; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  .glossary { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .glossary .card p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+  .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+  #loading { padding: 60px; text-align: center; color: var(--muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .is-hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <img src="/Boson_logo.png?v=20260826" alt="Boson Motor">
+  <div class="title">
+    <strong>Fleet Analytics</strong>
+    <span>Every mission report, analysed in one place</span>
+  </div>
+  <nav>
+    <a href="/">Mission Reports</a>
+    <a href="/analytics" class="active">Analytics</a>
+    <a href="/owner">🔒 Owner Portal</a>
+  </nav>
+</header>
+
+<div class="filters" id="filters">
+  <label>From period <select id="f-from"></select></label>
+  <label>To period <select id="f-to"></select></label>
+  <label>Vehicle type
+    <select id="f-mode">
+      <option value="">All vehicles</option>
+      <option value="Autonomous">Autonomous</option>
+      <option value="Non-Autonomous">Non-Autonomous</option>
+    </select>
+  </label>
+  <label>Component <select id="f-comp"></select></label>
+  <label>Severity <select id="f-sev"></select></label>
+  <label>Team <select id="f-team"></select></label>
+  <label class="check" id="overlap-wrap"><input type="checkbox" id="f-overlap"> <span id="overlap-text">Include overlapping reports</span></label>
+  <button class="btn" id="f-reset" type="button">Reset</button>
+</div>
+
+<main>
+  <div id="loading">Loading reports…</div>
+  <div id="app" class="is-hidden">
+    <p class="scope-note" id="scope-note"></p>
+
+    <section>
+      <div class="sec-head">
+        <h2>Key takeaways</h2>
+        <p>What the reports are telling us, in plain words: what happened, why it matters, and what to do next. Most urgent first.</p>
+      </div>
+      <div class="bottom-line" id="bottom-line"></div>
+      <ul class="takeaways" id="takeaways"></ul>
+    </section>
+
+    <section>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section id="sec-status">
+      <div class="sec-head">
+        <h2>1. Is the fleet getting healthier?</h2>
+        <p>How many vehicles were in each state in every report period. More green and less red means the fleet is improving. The component, severity and team filters don't apply here.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Vehicle status by report period</h3><div class="sub">Number of vehicles · hover a column for details</div></div>
+          <button class="btn small" data-toggle="status">Show table</button>
+        </div>
+        <div class="legend" id="status-legend"></div>
+        <div class="chart" id="status-chart"></div>
+        <div class="table-wrap is-hidden" id="status-table"></div>
+      </div>
+    </section>
+
+    <section id="sec-components">
+      <div class="sec-head">
+        <h2>2. Where do the problems come from?</h2>
+        <p>Which parts of the vehicle cause the most issues, and how serious they are. Focus engineering effort on the top rows.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Issues by component</h3><div class="sub">Issues reported · share of all issues · trend across periods</div></div>
+          </div>
+          <div class="hrows" id="comp-rows"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Issues by severity</h3><div class="sub">How serious the reported issues were</div></div>
+          </div>
+          <div class="legend" id="sev-legend"></div>
+          <div class="segbar" id="sev-bar" role="img"></div>
+          <h3 style="margin-top:14px">High-severity issues</h3>
+          <div class="sub">Fix these first</div>
+          <div id="high-list" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-playbook">
+      <div class="sec-head">
+        <h2>3. Issue playbook: what keeps happening and how to fix it</h2>
+        <p>Similar issue descriptions are grouped together. Click an issue to see what it means, the recorded root cause (RCA) and fix, and which vehicles it affected.</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table class="data" id="issues-table"></table></div>
+        <div class="more" id="issues-more"></div>
+      </div>
+    </section>
+
+    <section id="sec-vehicles">
+      <div class="sec-head">
+        <h2>4. Which vehicles need attention?</h2>
+        <p>Vehicles ranked by how many report periods they had a problem in (unhealthy or MDM issue). Repeat problems usually mean the root cause was never fixed. Click a vehicle to see its full history.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="legend" id="strip-legend" style="margin:0"></div>
+          <input type="search" id="veh-search" placeholder="Search vehicle or VIN…" style="font:inherit;font-size:13px;border:1px solid var(--border);border-radius:6px;padding:6px 10px;min-width:220px">
+        </div>
+        <div class="table-wrap"><table class="data" id="veh-table"></table></div>
+        <div class="more" id="veh-more"></div>
+      </div>
+    </section>
+
+    <section id="sec-teams">
+      <div class="sec-head">
+        <h2>5. Who owns the work?</h2>
+        <p>Issues by responsible team, and how much the fleet was used.</p>
+      </div>
+      <div class="grid-2 even">
+        <div class="card">
+          <div class="card-head"><div><h3>Issues by responsible team</h3><div class="sub">An issue shared by two teams counts for both</div></div></div>
+          <div class="hrows" id="team-rows"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h3>Fleet distance by period</h3><div class="sub">Total km driven across all vehicles</div></div>
+            <button class="btn small" data-toggle="dist">Show table</button>
+          </div>
+          <div class="chart" id="dist-chart"></div>
+          <div class="table-wrap is-hidden" id="dist-table"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div class="card-head"><div><h3>Most-driven vehicles</h3><div class="sub">Total km in the selected range</div></div></div>
+        <div class="hrows" id="top-dist-rows"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="sec-head">
+        <h2>How to read this page</h2>
+        <p>What each term means.</p>
+      </div>
+      <div class="glossary">
+        <div class="card"><span class="pill"><i style="background:var(--st-healthy)"></i>✓ Healthy</span><p>The vehicle was active, sent data, and had no issues in the period.</p></div>
+        <div class="card"><span class="pill"><i style="background:var(--st-unhealthy)"></i>✕ Unhealthy</span><p>The vehicle had one or more faults (BMS, Motor, EPAS…) that need action.</p></div>
+        <div class="card"><span class="pill"><i style="background:var(--st-mdm)"></i>! MDM issue</span><p>The MDM/VT-Box was on but data didn't arrive, so the vehicle couldn't be monitored properly.</p></div>
+        <div class="card"><span class="pill"><i style="background:var(--st-inactive)"></i>– Inactive</span><p>The vehicle wasn't used or sent no data during the period. Long inactive streaks are worth checking with the customer.</p></div>
+        <div class="card"><span class="pill"><i style="background:var(--sev-high)"></i>Severity</span><p><b>High</b>: affects driving or safety, fix immediately. <b>Medium</b>: needs a planned fix. <b>Low</b>: monitor. <b>Not rated</b>: no severity was entered in the report.</p></div>
+        <div class="card"><span class="pill"><i style="background:var(--series-1)"></i>RCA</span><p>Root Cause Analysis: why the issue happened and what fixes it. The playbook shows the latest RCA recorded for each issue.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="tip" role="tooltip"></div>
+<div class="drawer-bg" id="drawer-bg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div><h3 id="dr-title"></h3><div class="vin" id="dr-vin"></div></div>
+    <button type="button" id="dr-close">Close ✕</button>
+  </div>
+  <div class="drawer-body" id="dr-body"></div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Constants ----------
+  const STATUS = [
+    { key: "healthy",   label: "Healthy",   color: "#0aac23", icon: "✓", ink: "#fff" },
+    { key: "inactive",  label: "Inactive",  color: "#94a3b8", icon: "–", ink: "#fff" },
+    { key: "mdm_issue", label: "MDM issue", color: "#fbb315", icon: "!", ink: "#0b0b0b" },
+    { key: "unhealthy", label: "Unhealthy", color: "#dc3c3d", icon: "✕", ink: "#fff" },
+  ];
+  const STATUS_BY_KEY = Object.fromEntries(STATUS.map(s => [s.key, s]));
+  const SEVERITY = [
+    { key: "High",      color: "#dc3c3d", ink: "#fff" },
+    { key: "Medium",    color: "#fbb315", ink: "#0b0b0b" },
+    { key: "Low",       color: "#257de0", ink: "#fff" },
+    { key: "Not rated", color: "#cbd5e1", ink: "#0b0b0b" },
+  ];
+  const SEV_BY_KEY = Object.fromEntries(SEVERITY.map(s => [s.key, s]));
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const SERIES_1 = "#257de0";
+
+  // ---------- DOM helpers (all text via textContent) ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "style") el.style.cssText = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.appendChild(typeof kid === "string" || typeof kid === "number" ? document.createTextNode(String(kid)) : kid);
+    }
+    return el;
+  }
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) {
+    const el = document.createElementNS(SVGNS, tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, v);
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString("en-US");
+  const pct = (a, b) => b ? Math.round((a / b) * 100) : 0;
+  const plural = (n, w, pw) => `${fmt(n)} ${n === 1 ? w : (pw || w + "s")}`;
+  function listNames(arr, max = 3) {
+    const a = arr.slice(0, max);
+    const rest = arr.length - a.length;
+    if (rest > 0) return a.join(", ") + ` and ${rest} more`;
+    if (a.length <= 1) return a.join("");
+    return a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  }
+  function safeUrl(u) {
+    if (typeof u !== "string") return "";
+    const t = u.trim();
+    return /^https:\/\//i.test(t) ? t : "";
+  }
+
+  // ---------- Tooltip ----------
+  const tip = $("tip");
+  function showTip(x, y, title, rows) {
+    tip.replaceChildren();
+    if (title) tip.appendChild(h("div", { class: "t" }, title));
+    for (const r of rows) {
+      tip.appendChild(h("div", { class: "r" },
+        h("i", { class: "key", style: `background:${r.color || "transparent"}` }),
+        h("b", null, r.value),
+        h("span", null, r.label || "")));
+    }
+    tip.style.display = "block";
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14, top = y - th - 10;
+    if (left + tw > window.innerWidth - 8) left = x - tw - 14;
+    if (top < 8) top = y + 16;
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = top + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+  function bindTip(el, getContent) {
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("pointermove", e => { const c = getContent(); showTip(e.clientX, e.clientY, c.title, c.rows); });
+    el.addEventListener("pointerleave", hideTip);
+    el.addEventListener("focus", () => {
+      const r = el.getBoundingClientRect(); const c = getContent();
+      showTip(r.left + r.width / 2, r.top, c.title, c.rows);
+    });
+    el.addEventListener("blur", hideTip);
+  }
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  // ---------- Parsing & normalisation ----------
+  function parseRange(range) {
+    const m = /(\d{1,2})-(\d{1,2})-(\d{4})\s*to\s*(\d{1,2})-(\d{1,2})-(\d{4})/i.exec(range || "");
+    if (!m) return null;
+    return {
+      start: new Date(+m[3], +m[2] - 1, +m[1]),
+      end: new Date(+m[6], +m[5] - 1, +m[4]),
+    };
+  }
+  function shortLabel(start, end) {
+    if (!start) return "?";
+    if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear())
+      return `${start.getDate()}–${end.getDate()} ${MONTHS[start.getMonth()]}`;
+    return `${start.getDate()} ${MONTHS[start.getMonth()]}–${end.getDate()} ${MONTHS[end.getMonth()]}`;
+  }
+  function longLabel(start, end) {
+    if (!start) return "";
+    const f = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return `${f(start)} – ${f(end)}`;
+  }
+  const shortNick = n => (n || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || n || "";
+
+  function toKm(v) {
+    const n = parseFloat(String(v == null ? "" : v).replace(/,/g, ""));
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+  function toHours(v) {
+    const m = /([\d.]+)\s*(min|hour|hr|day|week)/i.exec(String(v || ""));
+    if (!m) return 0;
+    const n = parseFloat(m[1]);
+    const u = m[2].toLowerCase();
+    return u.startsWith("min") ? n / 60 : u.startsWith("week") ? n * 168 : u.startsWith("day") ? n * 24 : n;
+  }
+
+  const ISSUE_RULES = [
+    [/so many faults|many errors occurred/, "Multiple faults (BMS, EPAS, DCDC)"],
+    [/only bms data/, "Only BMS data received"],
+    [/(mdm|vt-?box)[^.]*\b(no data|not received|no vehicle data)|mdm is on but no data/, "MDM/VT-Box on, but no data received"],
+    [/no data in hmi|hmi or avc/, "No data in HMI or AVC"],
+    [/isolation/, "High-voltage isolation fault"],
+    [/\baux/, "Auxiliary battery voltage"],
+    [/chrgr|charger/, "Charger highest voltage"],
+    [/redundant.?power/, "BMS redundant power supply fault"],
+    [/input.?power/, "BMS input power supply fault"],
+    [/dcdc/, "DC-DC input undervoltage"],
+    [/preoperational/, "Unit in pre-operational (drive inhibit)"],
+    [/rpdo/, "RPDO timeout (drive inhibit)"],
+    [/epas|fault enumeration/, "EPAS faults (levels 1–3)"],
+    [/thermal cutback/, "Motor thermal cutback"],
+    [/sincos/, "SinCos tracking warning"],
+    [/encoder/, "Motor encoder fault"],
+    [/overvoltage|contactor welded|high capacitor/, "DSP overvoltage / line contactor welded"],
+    [/dsp control/, "DSP control fault"],
+    [/powerframe/, "DSP powerframe fault"],
+    [/io can.?t init/, "IO can't initialise"],
+    [/firmware missing/, "MCU firmware missing"],
+    [/distance.*(loss|lost)|distance_travelled.*anomal/, "Distance data loss / anomalies"],
+    [/data (loss|missing)|missing data/, "Data loss"],
+    [/main contactor/, "Main contactor not clicking"],
+    [/motor faults?/, "Motor faults"],
+  ];
+  function canonIssue(raw) {
+    const t = String(raw || "").toLowerCase().trim();
+    if (!t) return "";
+    for (const [re, name] of ISSUE_RULES) if (re.test(t)) return name;
+    let c = String(raw).replace(/\([^)]*\)/g, "")
+      .replace(/\s+(on|-)\s+.*\d.*$/i, "")
+      .replace(/:\s*\d+\s*times.*$/i, "")
+      .replace(/_/g, " ").replace(/\s+/g, " ").trim().replace(/[.,;:]+$/, "");
+    if (!c) return "";
+    return c.charAt(0).toUpperCase() + c.slice(1);
+  }
+  function inferComponent(raw) {
+    const t = String(raw || "").toLowerCase();
+    if (/so many faults|many errors/.test(t)) return "Other";
+    if (/only bms data/.test(t)) return "MDM";
+    if (/epas|fault enumeration/.test(t)) return "EPAS";
+    if (/bms|batter|\baux|isolation|chrgr|charg|power.?supply|redundant/.test(t)) return "BMS";
+    if (/motor|dsp|sincos|rpdo|preoperational|encoder|mcu|thermal|contactor|io can|powerframe/.test(t)) return "Motor";
+    if (/mdm|vt-?box|hmi|avc|data/.test(t)) return "MDM";
+    return "Other";
+  }
+  function normComponent(c, raw) {
+    const t = String(c || "").trim().toLowerCase();
+    if (!t) return inferComponent(raw);
+    const map = { bms: "BMS", mdm: "MDM", motor: "Motor", epas: "EPAS", other: "Other", vcu: "VCU", dcdc: "DCDC" };
+    return map[t] || (t.charAt(0).toUpperCase() + t.slice(1));
+  }
+  function normSeverity(v) {
+    const t = String(v || "").trim().toLowerCase();
+    if (t.startsWith("h") || t === "critical") return "High";
+    if (t.startsWith("m")) return "Medium";
+    if (t.startsWith("l")) return "Low";
+    return "Not rated";
+  }
+  function normTeams(v) {
+    const t = String(v || "").trim();
+    if (!t) return ["Unassigned"];
+    const out = [];
+    for (const part of t.split(/\s*(?:&|,|\/|\band\b)\s*/i)) {
+      const p = part.trim().toLowerCase();
+      if (!p) continue;
+      let name;
+      if (/data\s*scout/.test(p)) name = "Data Scouting";
+      else if (/^pte/.test(p)) name = "PTE";
+      else if (/npd/.test(p)) name = "NPD";
+      else if (/mechanical/.test(p)) name = "Mechanical";
+      else if (/vehicle support|service eng/.test(p)) name = "Vehicle Support & Service";
+      else if (/customer/.test(p)) name = "Customer follow-up";
+      else name = part.trim().replace(/\b\w/g, ch => ch.toUpperCase());
+      if (!out.includes(name)) out.push(name);
+    }
+    return out.length ? out : ["Unassigned"];
+  }
+
+  // Build normalised issues for one vehicle snapshot
+  function vehicleIssues(v) {
+    const out = [];
+    const seen = new Set();
+    for (const d of (v.issue_details || [])) {
+      const name = canonIssue(d.issue);
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      out.push({
+        name, raw: d.issue || "",
+        component: normComponent(d.component, d.issue),
+        severity: normSeverity(d.severity),
+        teams: normTeams(d.responsible_team),
+        rca: String(d.rca || "").trim(),
+        description: String(d.description || "").trim(),
+        when: String(d.period || "").trim(),
+        occurrences: String(d.occurrences || "").trim(),
+        grafana: safeUrl(d.grafana_url),
+        feedback: String(d.customer_feedback || "").trim(),
+      });
+    }
+    // Free-text issues without details. Notes in brackets like "(PTE)" name the owning team.
+    let noteTeams = null;
+    const loose = [];
+    for (const raw of (v.issues || [])) {
+      const str = String(raw || "").trim();
+      if (/^\(.*\)$/.test(str)) {
+        const inner = str.slice(1, -1);
+        if (/pte|scout|npd|mechanical|support/i.test(inner)) noteTeams = normTeams(inner);
+        continue;
+      }
+      const name = canonIssue(str);
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      loose.push({
+        name, raw: str, component: inferComponent(str), severity: "Not rated",
+        teams: null, rca: "", description: str, when: "", occurrences: "", grafana: "", feedback: "",
+      });
+    }
+    for (const l of loose) { l.teams = noteTeams || ["Unassigned"]; out.push(l); }
+    return out;
+  }
+
+  // ---------- Data model ----------
+  let PERIODS = [];   // all reports, oldest first
+  let state = null;
+
+  function buildModel(reports) {
+    const ps = [];
+    for (const r of reports) {
+      const rg = parseRange(r.range);
+      let start = rg ? rg.start : null, end = rg ? rg.end : null;
+      if (!rg && r.sort_date) { end = new Date(r.sort_date); start = end; }
+      const vehicles = [];
+      for (const [vin, v] of Object.entries(r.vehicles || {})) {
+        const status = STATUS_BY_KEY[v.status] ? v.status : "inactive";
+        vehicles.push({
+          vin: v.vin || vin,
+          nick: shortNick(v.nickname) || vin,
+          mode: v.mode || "",
+          location: v.location || "",
+          status,
+          km: toKm(v.distance),
+          hours: toHours(v.duration),
+          durationText: v.duration || "",
+          versions: v.versions || {},
+          grafana: safeUrl(v.grafana_url),
+          issues: vehicleIssues(v),
+        });
+      }
+      ps.push({
+        id: r.id, range: r.range || "", file: r.file || "",
+        start, end,
+        short: shortLabel(start, end),
+        long: longLabel(start, end) || r.range || "",
+        vehicles,
+        contained: false,
+      });
+    }
+    // Oldest first; a longer report sorts before a shorter one with the same start date
+    ps.sort((a, b) => (a.start - b.start) || (b.end - a.end));
+    // Flag reports fully inside another report's range (e.g. 1–15 Aug inside 1–31 Aug)
+    for (const a of ps) for (const b of ps) {
+      if (a === b || !a.start || !b.start) continue;
+      const inside = a.start >= b.start && a.end <= b.end;
+      const same = +a.start === +b.start && +a.end === +b.end;
+      if (inside && (!same || ps.indexOf(a) < ps.indexOf(b))) { a.contained = b; break; }
+    }
+    return ps;
+  }
+
+  function defaultState() {
+    return { from: 0, to: PERIODS.length - 1, mode: "", comp: "", sev: "", team: "", overlap: false, search: "",
+             issuesShowAll: false, vehShowAll: false, openIssue: null };
+  }
+
+  function computeView() {
+    const ps = PERIODS.filter((p, i) => i >= state.from && i <= state.to && (state.overlap || !p.contained));
+    const vehMatch = v => !state.mode || v.mode === state.mode;
+    const issMatch = is => (!state.comp || is.component === state.comp)
+      && (!state.sev || is.severity === state.sev)
+      && (!state.team || is.teams.includes(state.team));
+
+    const periodStats = [];
+    const issues = [];            // flat filtered issue records
+    const vehicles = new Map();   // vin -> aggregate
+    for (const p of ps) {
+      const counts = { healthy: 0, inactive: 0, mdm_issue: 0, unhealthy: 0 };
+      let km = 0, total = 0;
+      for (const v of p.vehicles) {
+        if (!vehMatch(v)) continue;
+        total++;
+        counts[v.status]++;
+        km += v.km;
+        let agg = vehicles.get(v.vin);
+        if (!agg) {
+          agg = { vin: v.vin, nick: v.nick, mode: v.mode, byPeriod: new Map(), problem: 0, reported: 0, issueCount: 0, km: 0, hours: 0, latest: null };
+          vehicles.set(v.vin, agg);
+        }
+        agg.nick = v.nick; agg.mode = v.mode; agg.latest = { period: p, v };
+        agg.byPeriod.set(p.id, v);
+        agg.reported++;
+        if (v.status === "unhealthy" || v.status === "mdm_issue") agg.problem++;
+        agg.km += v.km; agg.hours += v.hours;
+        for (const is of v.issues) {
+          if (!issMatch(is)) continue;
+          issues.push({ ...is, period: p, vin: v.vin, nick: v.nick, status: v.status });
+          agg.issueCount++;
+        }
+      }
+      periodStats.push({ p, counts, total, km });
+    }
+    return { ps, periodStats, issues, vehicles: [...vehicles.values()] };
+  }
+
+  // ---------- Charts ----------
+  function niceStep(raw) {
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) return m * p;
+    return 10 * p;
+  }
+
+  // Stacked (or single) column chart
+  function columnChart(host, cats, series, values, opts) {
+    opts = opts || {};
+    host.replaceChildren();
+    if (!cats.length) { host.appendChild(h("div", { class: "empty" }, "No data in the selected range.")); return; }
+    const W = Math.max(320, host.clientWidth || 640), H = opts.height || 270;
+    const m = { t: 24, r: 8, b: 40, l: 44 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const totals = values.map(row => series.reduce((a, se) => a + (row[se.key] || 0), 0));
+    const maxV = Math.max(1, ...totals);
+    const step = niceStep(maxV / 4);
+    const top = Math.ceil(maxV / step) * step;
+    const y = v => m.t + ph - (v / top) * ph;
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.aria || "" });
+
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      const yy = y(v);
+      svg.appendChild(s("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v === 0 ? "#c2c2c2" : "#e7e7e7", "stroke-width": 1, "shape-rendering": "crispEdges" }));
+      svg.appendChild(s("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: "#64748b", style: "font-variant-numeric:tabular-nums" }, fmt(v)));
+    }
+    const band = pw / cats.length;
+    const bw = Math.min(24, band * 0.62);
+    const GAP = 2;
+    cats.forEach((cat, i) => {
+      const cx = m.l + band * i + band / 2;
+      const x = cx - bw / 2;
+      let acc = 0;
+      const visible = series.filter(se => (values[i][se.key] || 0) > 0);
+      const topKey = visible.length ? visible[visible.length - 1].key : null;
+      for (const se of series) {
+        const v = values[i][se.key] || 0;
+        if (v <= 0) continue;
+        const y0 = y(acc), y1 = y(acc + v);
+        acc += v;
+        let hgt = y0 - y1 - (se.key === topKey ? 0 : GAP);
+        if (hgt < 1) hgt = 1;
+        const yTop = y0 - hgt;
+        if (se.key === topKey) {
+          const r = Math.min(4, hgt, bw / 2);
+          svg.appendChild(s("path", { d: `M${x},${y0}V${yTop + r}Q${x},${yTop} ${x + r},${yTop}H${x + bw - r}Q${x + bw},${yTop} ${x + bw},${yTop + r}V${y0}Z`, fill: se.color }));
+        } else {
+          svg.appendChild(s("rect", { x, y: yTop, width: bw, height: hgt, fill: se.color }));
+        }
+      }
+      // one number on the cap: the total
+      svg.appendChild(s("text", { x: cx, y: y(totals[i]) - 6, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#1e293b" },
+        opts.fmtTotal ? opts.fmtTotal(totals[i]) : fmt(totals[i])));
+      // x label, thinned if crowded
+      const every = Math.ceil(cats.length / Math.max(1, Math.floor(pw / 70)));
+      if (i % every === 0 || i === cats.length - 1)
+        svg.appendChild(s("text", { x: cx, y: H - m.b + 18, "text-anchor": "middle", "font-size": 11, fill: "#64748b" }, cat.short));
+      // hover target = whole column band
+      const hit = s("rect", { class: "hit", x: m.l + band * i + 1, y: m.t, width: band - 2, height: ph, rx: 4 });
+      hit.setAttribute("aria-label", `${cat.long}: ${series.map(se => `${se.label} ${values[i][se.key] || 0}`).join(", ")}`);
+      bindTip(hit, () => ({
+        title: cat.long,
+        rows: [...series].reverse().map(se => ({ color: se.color, value: opts.fmtValue ? opts.fmtValue(values[i][se.key] || 0) : fmt(values[i][se.key] || 0), label: se.label }))
+          .concat(series.length > 1 ? [{ value: fmt(totals[i]), label: "Total" }] : []),
+      }));
+      svg.insertBefore(hit, svg.firstChild);
+    });
+    host.appendChild(svg);
+  }
+
+  function sparkline(vals, w = 88, hgt = 24) {
+    const svg = s("svg", { viewBox: `0 0 ${w} ${hgt}`, width: w, height: hgt, "aria-hidden": "true" });
+    if (vals.length < 2) return svg;
+    const max = Math.max(1, ...vals);
+    const px = i => 4 + (i / (vals.length - 1)) * (w - 8);
+    const py = v => hgt - 4 - (v / max) * (hgt - 8);
+    svg.appendChild(s("polyline", { points: vals.map((v, i) => `${px(i)},${py(v)}`).join(" "), fill: "none", stroke: "#94a3b8", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    svg.appendChild(s("circle", { cx: px(vals.length - 1), cy: py(vals[vals.length - 1]), r: 3.5, fill: SERIES_1, stroke: "#fff", "stroke-width": 2 }));
+    return svg;
+  }
+
+  function hbarRows(host, rows, opts) {
+    opts = opts || {};
+    host.replaceChildren();
+    if (!rows.length) { host.appendChild(h("div", { class: "empty" }, opts.empty || "Nothing to show for this selection.")); return; }
+    const max = Math.max(1, ...rows.map(r => r.value));
+    for (const r of rows) {
+      const row = h("div", { class: "hrow" + (r.spark ? "" : " nospark"), "aria-label": `${r.label}: ${r.valueText}` },
+        h("div", { class: "name", title: r.label }, r.label),
+        h("div", { class: "track" }, h("div", { class: "bar", style: `width:${(r.value / max) * 100}%` })),
+        h("div", { class: "num" }, r.valueText, r.subText ? h("small", null, r.subText) : null),
+        r.spark ? sparkline(r.spark) : null);
+      if (r.tip) bindTip(row, r.tip);
+      if (r.onclick) { row.style.cursor = "pointer"; row.addEventListener("click", r.onclick); }
+      host.appendChild(row);
+    }
+  }
+
+  function dataTable(headers, rows) {
+    return h("table", { class: "data" },
+      h("thead", null, h("tr", null, headers.map((hd, i) => h("th", { class: i > 0 ? "num" : null }, hd)))),
+      h("tbody", null, rows.map(r => h("tr", null, r.map((c, i) => h("td", { class: i > 0 ? "num" : null }, c))))));
+  }
+
+  function statusPill(key) {
+    const st = STATUS_BY_KEY[key] || STATUS_BY_KEY.inactive;
+    return h("span", { class: "pill" }, h("i", { style: `background:${st.color}` }), `${st.icon} ${st.label}`);
+  }
+  function sevPill(key) {
+    const sv = SEV_BY_KEY[key] || SEV_BY_KEY["Not rated"];
+    return h("span", { class: "pill" }, h("i", { style: `background:${sv.color}` }), key);
+  }
+
+  // ---------- Render sections ----------
+  function render() {
+    const view = computeView();
+    const { ps, periodStats, issues, vehicles } = view;
+
+    const excluded = PERIODS.filter((p, i) => i >= state.from && i <= state.to && p.contained && !state.overlap);
+    let note = ps.length
+      ? `Showing ${plural(ps.length, "report period")} (${ps[0].long} to ${ps[ps.length - 1].long})`
+      : "No report periods in the selected range.";
+    if (excluded.length) note += ` · ${excluded.map(p => p.short).join(", ")} left out because ${excluded.length === 1 ? "it overlaps" : "they overlap"} a longer report (tick “Include overlapping reports” to add ${excluded.length === 1 ? "it" : "them"})`;
+    if (state.mode) note += ` · ${state.mode} vehicles only`;
+    $("scope-note").textContent = note + ".";
+
+    renderTiles(view);
+    renderTakeaways(view);
+    renderStatus(periodStats);
+    renderComponents(view);
+    renderSeverity(issues);
+    renderPlaybook(view);
+    renderVehicles(view);
+    renderTeams(issues);
+    renderUsage(view);
+  }
+
+  function renderTiles({ periodStats, issues, vehicles }) {
+    const host = $("tiles");
+    host.replaceChildren();
+    const L = periodStats[periodStats.length - 1];
+    const P = periodStats.length > 1 ? periodStats[periodStats.length - 2] : null;
+    if (!L) return;
+    function delta(cur, prev, upIsGood, unit) {
+      if (prev == null) return h("div", { class: "delta flat" }, "No earlier period to compare");
+      const d = cur - prev;
+      if (Math.abs(d) < 0.5) return h("div", { class: "delta flat" }, `No change vs ${P.p.short}`);
+      const good = upIsGood ? d > 0 : d < 0;
+      return h("div", { class: "delta " + (good ? "good" : "bad") }, `${d > 0 ? "▲ +" : "▼ −"}${fmt(Math.abs(d))}${unit || ""} vs ${P.p.short}`);
+    }
+    const hp = pct(L.counts.healthy, L.total);
+    const hpPrev = P ? pct(P.counts.healthy, P.total) : null;
+    host.appendChild(h("div", { class: "tile hero" },
+      h("div", { class: "label" }, `Healthy vehicles · ${L.p.short}`),
+      h("div", { class: "value" }, `${hp}%`),
+      h("div", { class: "meta" }, `${fmt(L.counts.healthy)} of ${fmt(L.total)} vehicles had no issues`),
+      delta(hp, hpPrev, true, " pts")));
+    host.appendChild(h("div", { class: "tile" },
+      h("div", { class: "label" }, `Unhealthy · ${L.p.short}`),
+      h("div", { class: "value" }, fmt(L.counts.unhealthy)),
+      h("div", { class: "meta" }, `+ ${fmt(L.counts.mdm_issue)} with MDM data issues`),
+      delta(L.counts.unhealthy, P ? P.counts.unhealthy : null, false)));
+    host.appendChild(h("div", { class: "tile" },
+      h("div", { class: "label" }, `Inactive · ${L.p.short}`),
+      h("div", { class: "value" }, fmt(L.counts.inactive)),
+      h("div", { class: "meta" }, "Not used or sent no data"),
+      delta(L.counts.inactive, P ? P.counts.inactive : null, false)));
+    const affected = new Set(issues.map(i => i.vin)).size;
+    host.appendChild(h("div", { class: "tile" },
+      h("div", { class: "label" }, "Issues reported"),
+      h("div", { class: "value" }, fmt(issues.length)),
+      h("div", { class: "meta" }, `On ${plural(affected, "vehicle")}, all selected periods`)));
+    const high = issues.filter(i => i.severity === "High");
+    const unrated = issues.filter(i => i.severity === "Not rated").length;
+    host.appendChild(h("div", { class: "tile" },
+      h("div", { class: "label" }, "High-severity issues"),
+      h("div", { class: "value" }, fmt(high.length)),
+      h("div", { class: "meta" }, `${fmt(unrated)} issues have no severity recorded`)));
+  }
+
+  function shorten(text, max) {
+    const t = String(text || "").replace(/\s+/g, " ").trim();
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    const dot = cut.lastIndexOf(". ");
+    return (dot > max * 0.5 ? cut.slice(0, dot + 1) : cut.replace(/\s+\S*$/, "") + "…");
+  }
+
+  // Each takeaway: badge (tone + label), headline, a key figure, why it matters, what to do, link to details.
+  const TONE_RANK = { bad: 0, warn: 1, info: 2, good: 3 };
+  function renderTakeaways(view) {
+    const { periodStats, issues, vehicles, ps } = view;
+    const out = [];
+    const L = periodStats[periodStats.length - 1];
+    const P = periodStats.length > 1 ? periodStats[periodStats.length - 2] : null;
+
+    // 1. Overall fleet health (always first)
+    if (L) {
+      const b = pct(L.counts.healthy, L.total);
+      const problems = L.counts.unhealthy + L.counts.mdm_issue;
+      const card = {
+        pin: true, figure: `${b}%`, go: "sec-status", goLabel: "See health over time",
+        why: `In ${L.p.short}, ${fmt(L.counts.healthy)} of ${fmt(L.total)} vehicles had no problems. ${fmt(L.counts.unhealthy)} had faults, ${fmt(L.counts.mdm_issue)} weren't sending data, and ${fmt(L.counts.inactive)} weren't used.`,
+      };
+      if (P) {
+        const a = pct(P.counts.healthy, P.total);
+        card.figureNote = `healthy · was ${a}% in ${P.p.short}`;
+        if (b < a) Object.assign(card, { tone: "bad", badge: "Getting worse", icon: "▼",
+          headline: `Fewer vehicles are healthy than last period (down ${a - b} points)`,
+          todo: `Start with the ${plural(problems, "vehicle")} that have a problem right now. They are at the top of the vehicle list.` });
+        else if (b > a) Object.assign(card, { tone: "good", badge: "Improving", icon: "▲",
+          headline: `More vehicles are healthy than last period (up ${b - a} points)`,
+          todo: `Keep going. ${plural(problems, "vehicle")} still have a problem to fix.` });
+        else Object.assign(card, { tone: "info", badge: "No change", icon: "●",
+          headline: `Fleet health is the same as last period`,
+          todo: `${plural(problems, "vehicle")} still have a problem. Check whether the same vehicles are failing again.` });
+      } else {
+        Object.assign(card, { tone: "info", badge: "Fleet health", icon: "●", figureNote: "healthy",
+          headline: `${b}% of the fleet was healthy in ${L.p.short}`, todo: "Select more report periods to see the trend." });
+      }
+      out.push(card);
+    }
+
+    // 2. What changed since last period: fixed vs newly broken vehicles
+    if (L && P) {
+      const isProb = st => st === "unhealthy" || st === "mdm_issue";
+      const fixed = [], broke = [];
+      for (const v of vehicles) {
+        const a = v.byPeriod.get(P.p.id), c = v.byPeriod.get(L.p.id);
+        if (!a || !c) continue;
+        if (isProb(a.status) && c.status === "healthy") fixed.push(v.nick);
+        if (!isProb(a.status) && isProb(c.status)) broke.push(v.nick);
+      }
+      if (fixed.length || broke.length) {
+        const worse = broke.length > fixed.length;
+        out.push({
+          tone: worse ? "warn" : "good", badge: worse ? "Check this" : "Good news", icon: worse ? "!" : "✓",
+          headline: worse ? `More vehicles broke down than were fixed since ${P.p.short}` : `More vehicles were fixed than broke down since ${P.p.short}`,
+          figure: `${fixed.length} fixed · ${broke.length} new`,
+          why: (fixed.length ? `Fixed: ${listNames(fixed)}. ` : "") + (broke.length ? `New problems: ${listNames(broke)}.` : "No new problems."),
+          todo: broke.length ? "Look at the new problem vehicles early, before the faults repeat." : "Confirm the fixes held in the next report.",
+          go: "sec-vehicles", goLabel: "See the vehicle list",
+        });
+      }
+    }
+
+    if (issues.length) {
+      // 3. Main problem area
+      const byComp = countBy(issues, i => i.component);
+      const [topC, topN] = byComp[0];
+      const compIssues = issues.filter(i => i.component === topC);
+      const topNames = groupIssues(compIssues).slice(0, 2).map(g => `${g.name} (${g.items.length})`);
+      const teams = countBy(compIssues.flatMap(i => i.teams).filter(t => t !== "Unassigned"), t => t);
+      let trend = "";
+      if (L && P) {
+        const cur = compIssues.filter(i => i.period === L.p).length;
+        const prev = compIssues.filter(i => i.period === P.p).length;
+        if (cur > prev) trend = ` It's rising: ${prev} → ${cur} issues in the last two periods.`;
+        else if (cur < prev) trend = ` It's falling: ${prev} → ${cur} issues in the last two periods.`;
+      }
+      out.push({
+        tone: "bad", badge: "Needs action", icon: "!",
+        headline: `Most faults come from the ${topC} system`,
+        figure: `${pct(topN, issues.length)}%`, figureNote: `of all issues (${fmt(topN)} of ${fmt(issues.length)})`,
+        why: `Mainly ${listNames(topNames, 2)}.${trend}`,
+        todo: `Make ${topC} the top engineering priority${teams.length ? `, led by ${teams[0][0]}` : ""}. Fixing it removes the most issues.`,
+        go: "sec-components", goLabel: `See issues by component`,
+      });
+
+      // 4. Most repeated issue
+      const top = groupIssues(issues)[0];
+      if (top) {
+        const vcount = top.vins.length;
+        out.push({
+          tone: top.rca ? "warn" : "bad", badge: top.rca ? "Keeps coming back" : "Needs action", icon: "↻",
+          headline: `“${top.name}” is the most common issue`,
+          figure: `${fmt(top.items.length)}×`, figureNote: `reported on ${plural(vcount, "vehicle")}, in ${top.periods.size} of ${ps.length} periods`,
+          why: top.periods.size > 1 ? "It keeps showing up period after period, which means the fix isn't sticking or isn't being applied everywhere." : "It hit many vehicles in one period.",
+          todo: top.rca ? `Apply the known fix on every affected vehicle: “${shorten(top.rca, 170)}”` : "No root cause has been recorded. Assign someone to find the RCA.",
+          go: "sec-playbook", goLabel: "Open in the issue playbook", before: () => { state.openIssue = top.name; renderPlaybook(computeView()); },
+        });
+      }
+    }
+
+    if (ps.length >= 3) {
+      // 5. Repeat-problem vehicles
+      const repeat = vehicles.filter(v => v.problem >= 3).sort((a, b) => b.problem - a.problem || b.issueCount - a.issueCount);
+      if (repeat.length) out.push({
+        tone: "bad", badge: "Needs action", icon: "!",
+        headline: `${plural(repeat.length, "vehicle")} ${repeat.length === 1 ? "has" : "have"} problems again and again`,
+        figure: fmt(repeat.length), figureNote: `vehicles with problems in 3 or more of ${ps.length} periods`,
+        why: `Worst: ${listNames(repeat.slice(0, 3).map(v => `${v.nick} (${v.problem} of ${v.reported})`), 3)}. Fixing faults one by one isn't working on these.`,
+        todo: `Do a full inspection of the worst ${Math.min(3, repeat.length)} to find the root cause, instead of patching each fault.`,
+        go: "sec-vehicles", goLabel: "See the vehicle list",
+      });
+
+      // 6. Long inactivity
+      const last3 = ps.slice(-3);
+      const idle = vehicles.filter(v => last3.every(p => { const x = v.byPeriod.get(p.id); return x && x.status === "inactive"; }));
+      if (idle.length) {
+        const weeks = last3[0].start && last3[2].end ? Math.round((last3[2].end - last3[0].start) / (7 * 864e5)) : null;
+        out.push({
+          tone: "warn", badge: "Check this", icon: "–",
+          headline: `${plural(idle.length, "vehicle")} ${idle.length === 1 ? "hasn't" : "haven't"} been used${weeks ? ` for about ${weeks} weeks` : " for 3 periods"}`,
+          figure: fmt(idle.length), figureNote: "inactive in each of the last 3 periods",
+          why: `${listNames(idle.map(v => v.nick), 4)}. We can't monitor a vehicle that isn't sending data, and a parked vehicle can hide a fault.`,
+          todo: "Ask the customer whether these vehicles are parked, out of service, or have a power or MDM problem.",
+          go: "sec-vehicles", goLabel: "See the vehicle list",
+        });
+      }
+    }
+
+    // 7. Data quality
+    if (issues.length) {
+      const unr = issues.filter(i => i.severity === "Not rated" || i.teams.includes("Unassigned")).length;
+      if (unr / issues.length >= 0.2) out.push({
+        tone: "warn", badge: "Fix the data", icon: "✎",
+        headline: `${pct(unr, issues.length) >= 45 && pct(unr, issues.length) <= 55 ? "Half" : pct(unr, issues.length) + "%"} of issues are missing key details`,
+        figure: `${pct(unr, issues.length)}%`, figureNote: `${fmt(unr)} of ${fmt(issues.length)} issues have no severity or responsible team`,
+        why: "Without these, we can't tell which issues are urgent or who should fix them, so they can get forgotten.",
+        todo: "When writing each report, fill in Severity and Responsible team for every issue in the Owner Portal.",
+        go: "sec-teams", goLabel: "See issues by team",
+      });
+    }
+
+    out.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || TONE_RANK[a.tone] - TONE_RANK[b.tone]);
+
+    // Bottom line summary
+    const n = t => out.filter(x => x.tone === t).length;
+    const bl = $("bottom-line");
+    bl.replaceChildren(h("strong", null, "Bottom line:"));
+    const parts = [["bad", "#dc3c3d", "need action now"], ["warn", "#fbb315", "to check"], ["good", "#0aac23", "good news"]];
+    for (const [t, c, label] of parts) if (n(t)) bl.appendChild(h("span", { class: "count" }, h("i", { style: `background:${c}` }), `${n(t)} ${label}`));
+    if (!out.length) bl.appendChild(h("span", { class: "count" }, "Not enough data in this selection."));
+
+    const host = $("takeaways");
+    host.replaceChildren();
+    for (const t of out) {
+      host.appendChild(h("li", { class: "tk " + t.tone },
+        h("span", { class: "badge" }, h("i", { "aria-hidden": "true" }, t.icon), t.badge),
+        h("div", { class: "headline" }, t.headline),
+        t.figure ? h("div", { class: "figure" }, h("b", null, t.figure), t.figureNote ? h("span", null, t.figureNote) : null) : null,
+        t.why ? h("div", { class: "row" }, h("span", { class: "lbl" }, "Why it matters"), t.why) : null,
+        t.todo ? h("div", { class: "row todo" }, h("span", { class: "lbl" }, "What to do"), t.todo) : null,
+        t.go ? h("button", { class: "go", type: "button", onclick: () => {
+          if (t.before) t.before();
+          const el = $(t.go);
+          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 150, behavior: "smooth" });
+        } }, t.goLabel + " →") : null));
+    }
+  }
+
+  function countBy(arr, keyFn) {
+    const m = new Map();
+    for (const x of arr) { const k = keyFn(x); m.set(k, (m.get(k) || 0) + 1); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  }
+
+  function groupIssues(issues) {
+    const m = new Map();
+    for (const is of issues) {
+      let g = m.get(is.name);
+      if (!g) { g = { name: is.name, items: [], comps: new Map(), teams: new Map(), sev: new Map() }; m.set(is.name, g); }
+      g.items.push(is);
+      g.comps.set(is.component, (g.comps.get(is.component) || 0) + 1);
+      for (const t of is.teams) g.teams.set(t, (g.teams.get(t) || 0) + 1);
+      g.sev.set(is.severity, (g.sev.get(is.severity) || 0) + 1);
+    }
+    const sevRank = { High: 3, Medium: 2, Low: 1, "Not rated": 0 };
+    for (const g of m.values()) {
+      g.items.sort((a, b) => b.period.end - a.period.end);
+      g.component = [...g.comps.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      g.rca = (g.items.find(i => i.rca) || {}).rca || "";
+      g.description = (g.items.find(i => i.description && i.description !== i.raw) || g.items[0]).description;
+      g.topSev = [...g.sev.keys()].sort((a, b) => sevRank[b] - sevRank[a])[0];
+      g.periods = new Set(g.items.map(i => i.period.id));
+      g.last = g.items[0].period;
+      g.vins = [...new Map(g.items.map(i => [i.vin, i.nick])).entries()];
+    }
+    return [...m.values()].sort((a, b) => b.items.length - a.items.length || a.name.localeCompare(b.name));
+  }
+
+  function renderStatus(periodStats) {
+    const legend = $("status-legend");
+    legend.replaceChildren(...[...STATUS].reverse().map(st => h("span", null, h("i", { style: `background:${st.color}` }), `${st.icon} ${st.label}`)));
+    const cats = periodStats.map(x => x.p);
+    const vals = periodStats.map(x => x.counts);
+    columnChart($("status-chart"), cats, STATUS, vals, { aria: "Vehicle status by report period" });
+    const tbl = $("status-table");
+    tbl.replaceChildren(dataTable(
+      ["Period", ...STATUS.map(st => st.label), "Total", "Healthy %"],
+      periodStats.map(x => [x.p.long, ...STATUS.map(st => fmt(x.counts[st.key])), fmt(x.total), pct(x.counts.healthy, x.total) + "%"])));
+  }
+
+  function renderComponents({ issues, ps }) {
+    const byComp = countBy(issues, i => i.component);
+    hbarRows($("comp-rows"), byComp.map(([c, n]) => {
+      const items = issues.filter(i => i.component === c);
+      const spark = ps.map(p => items.filter(i => i.period === p).length);
+      const sev = countBy(items, i => i.severity);
+      const veh = new Set(items.map(i => i.vin)).size;
+      return {
+        label: c, value: n, valueText: fmt(n), subText: pct(n, issues.length) + "%", spark,
+        tip: () => ({
+          title: `${c} · ${plural(veh, "vehicle")} affected`,
+          rows: sev.map(([k, v]) => ({ color: SEV_BY_KEY[k].color, value: fmt(v), label: k }))
+            .concat([{ value: ps.map((p, i) => spark[i]).join(" → "), label: "per period" }]),
+        }),
+        onclick: () => { $("f-comp").value = c; state.comp = c; render(); },
+      };
+    }), { empty: "No issues match the current filters." });
+  }
+
+  function renderSeverity(issues) {
+    const counts = countBy(issues, i => i.severity);
+    const map = Object.fromEntries(counts);
+    const total = issues.length;
+    $("sev-legend").replaceChildren(...SEVERITY.filter(sv => map[sv.key]).map(sv =>
+      h("span", null, h("i", { style: `background:${sv.color}` }), sv.key)));
+    const bar = $("sev-bar");
+    bar.replaceChildren();
+    bar.setAttribute("aria-label", SEVERITY.map(sv => `${sv.key} ${map[sv.key] || 0}`).join(", "));
+    for (const sv of SEVERITY) {
+      const n = map[sv.key] || 0;
+      if (!n) continue;
+      const share = n / total;
+      const seg = h("div", { class: sv.ink === "#0b0b0b" ? "dark-ink" : "", style: `flex:${n} 1 0;background:${sv.color}` },
+        share >= 0.12 ? `${pct(n, total)}%` : "");
+      bindTip(seg, () => ({ title: sv.key, rows: [{ color: sv.color, value: fmt(n), label: `issues (${pct(n, total)}%)` }] }));
+      bar.appendChild(seg);
+    }
+    if (!total) bar.appendChild(h("div", { style: "flex:1;background:#f1f5f9;color:#64748b" }, "No issues"));
+
+    const host = $("high-list");
+    host.replaceChildren();
+    const high = issues.filter(i => i.severity === "High").sort((a, b) => b.period.end - a.period.end);
+    if (!high.length) { host.appendChild(h("div", { class: "empty", style: "text-align:left;padding:6px 0" }, "No high-severity issues in this selection.")); return; }
+    for (const i of high.slice(0, 6)) {
+      host.appendChild(h("div", { class: "hrow nospark", style: "grid-template-columns:1fr auto;cursor:pointer", onclick: () => openVehicle(i.vin) },
+        h("div", null, h("div", { style: "font-weight:600" }, i.name), h("div", { class: "muted", style: "font-size:12px" }, `${i.nick} · ${i.component}`)),
+        h("span", { class: "pill" }, i.period.short)));
+    }
+    if (high.length > 6) host.appendChild(h("div", { class: "muted", style: "font-size:12px;margin-top:4px" }, `+ ${high.length - 6} more. Filter by severity “High” to see all.`));
+  }
+
+  function renderPlaybook({ issues, ps }) {
+    const groups = groupIssues(issues);
+    const tbl = $("issues-table");
+    tbl.replaceChildren();
+    if (!groups.length) { tbl.appendChild(h("tbody", null, h("tr", null, h("td", { class: "empty" }, "No issues match the current filters.")))); $("issues-more").replaceChildren(); return; }
+    tbl.appendChild(h("thead", null, h("tr", null,
+      h("th", null, "Issue"), h("th", null, "Component"), h("th", null, "Worst severity"),
+      h("th", { class: "num" }, "Times reported"), h("th", { class: "num" }, "Vehicles"),
+      h("th", null, "Last seen"), h("th", null, "Trend"), h("th", null, "RCA"))));
+    const body = h("tbody");
+    const shown = state.issuesShowAll ? groups : groups.slice(0, 10);
+    for (const g of shown) {
+      const open = state.openIssue === g.name;
+      const spark = ps.map(p => g.items.filter(i => i.period === p).length);
+      const tr = h("tr", { class: "clickable", tabindex: "0", "aria-expanded": open ? "true" : "false" },
+        h("td", null, h("span", { style: "font-weight:600" }, (open ? "▾ " : "▸ ") + g.name)),
+        h("td", null, g.component),
+        h("td", null, sevPill(g.topSev)),
+        h("td", { class: "num" }, fmt(g.items.length)),
+        h("td", { class: "num" }, fmt(g.vins.length)),
+        h("td", null, g.last.short),
+        h("td", null, sparkline(spark, 80, 22)),
+        h("td", null, g.rca ? h("span", { class: "pill" }, h("i", { style: "background:#0aac23" }), "✓ Recorded") : h("span", { class: "pill" }, h("i", { style: "background:#cbd5e1" }), "Missing")));
+      const toggle = () => { state.openIssue = open ? null : g.name; renderPlaybook(computeView()); };
+      tr.addEventListener("click", toggle);
+      tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      body.appendChild(tr);
+      if (open) {
+        const teams = [...g.teams.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+        const latest = g.items[0];
+        body.appendChild(h("tr", { class: "detail" }, h("td", { colspan: "8" },
+          h("div", { class: "playbook-detail" },
+            h("div", null,
+              h("h4", null, "What happens"), h("p", null, g.description || "No description recorded."),
+              h("h4", null, "Root cause & fix (latest RCA)"), h("p", null, g.rca || "No RCA recorded yet. Add one in the next report."),
+              h("h4", null, "Responsible team"), h("p", null, teams.join(", ")),
+              latest.grafana ? h("p", null, h("a", { href: latest.grafana, target: "_blank", rel: "noopener noreferrer" }, "Open latest occurrence in Grafana ↗")) : null),
+            h("div", null,
+              h("h4", null, `Vehicles affected (${g.vins.length})`),
+              h("div", { class: "chips" }, g.vins.map(([vin, nick]) =>
+                h("span", { class: "chip", role: "button", tabindex: "0", onclick: e => { e.stopPropagation(); openVehicle(vin); },
+                  onkeydown: e => { if (e.key === "Enter") openVehicle(vin); } }, nick))),
+              h("h4", { style: "margin-top:12px" }, "Reported in"),
+              h("p", null, ps.filter(p => g.periods.has(p.id)).map(p => p.short).join(" · ")))))));
+      }
+    }
+    tbl.appendChild(body);
+    const more = $("issues-more");
+    more.replaceChildren();
+    if (groups.length > 10) more.appendChild(h("button", { class: "btn small", type: "button", onclick: () => { state.issuesShowAll = !state.issuesShowAll; renderPlaybook(computeView()); } },
+      state.issuesShowAll ? "Show top 10" : `Show all ${groups.length} issues`));
+  }
+
+  function renderVehicles({ vehicles, ps }) {
+    $("strip-legend").replaceChildren(...STATUS.map(st => h("span", null, h("i", { style: `background:${st.color}` }), `${st.icon} ${st.label}`)),
+      h("span", null, h("i", { style: "background:#f1f5f9;border:1px solid #e2e8f0" }), "Not in report"));
+    const q = state.search.trim().toLowerCase();
+    let list = vehicles.filter(v => !q || v.nick.toLowerCase().includes(q) || v.vin.toLowerCase().includes(q));
+    list.sort((a, b) => b.problem - a.problem || b.issueCount - a.issueCount || a.nick.localeCompare(b.nick));
+    const tbl = $("veh-table");
+    tbl.replaceChildren();
+    tbl.appendChild(h("thead", null, h("tr", null,
+      h("th", null, "Vehicle"), h("th", null, "Type"), h("th", { class: "num" }, "Problem periods"),
+      h("th", { class: "num" }, "Issues"), h("th", null, "Status in each period (oldest → newest)"),
+      h("th", { class: "num" }, "km"), h("th", null, "Latest"))));
+    const body = h("tbody");
+    const shown = state.vehShowAll || q ? list : list.slice(0, 15);
+    if (!shown.length) body.appendChild(h("tr", null, h("td", { colspan: "7", class: "empty" }, "No vehicles match.")));
+    for (const v of shown) {
+      const strip = h("div", { class: "strip" });
+      for (const p of ps) {
+        const x = v.byPeriod.get(p.id);
+        const st = x ? STATUS_BY_KEY[x.status] : null;
+        const cell = st
+          ? h("span", { class: st.ink === "#0b0b0b" ? "dark-ink" : "", style: `background:${st.color}`, "aria-label": `${p.long}: ${st.label}` }, st.icon)
+          : h("span", { class: "none", "aria-label": `${p.long}: not in report` }, "·");
+        bindTip(cell, () => ({ title: p.long, rows: [{ color: st ? st.color : "#e2e8f0", value: st ? st.label : "Not in report", label: x && x.issues.length ? plural(x.issues.length, "issue") : "" }] }));
+        cell.removeAttribute("tabindex");
+        strip.appendChild(cell);
+      }
+      const tr = h("tr", { class: "clickable", tabindex: "0" },
+        h("td", null, h("div", { style: "font-weight:600" }, v.nick), h("div", { class: "vin" }, v.vin)),
+        h("td", { class: "muted" }, v.mode === "Autonomous" ? "Autonomous" : "Non-Auto."),
+        h("td", { class: "num" }, h("b", null, fmt(v.problem)), h("span", { class: "muted" }, ` / ${v.reported}`)),
+        h("td", { class: "num" }, fmt(v.issueCount)),
+        h("td", null, strip),
+        h("td", { class: "num" }, fmt(v.km)),
+        h("td", null, statusPill(v.latest.v.status)));
+      tr.addEventListener("click", () => openVehicle(v.vin));
+      tr.addEventListener("keydown", e => { if (e.key === "Enter") openVehicle(v.vin); });
+      body.appendChild(tr);
+    }
+    tbl.appendChild(body);
+    const more = $("veh-more");
+    more.replaceChildren();
+    if (!q && list.length > 15) more.appendChild(h("button", { class: "btn small", type: "button", onclick: () => { state.vehShowAll = !state.vehShowAll; renderVehicles(computeView()); } },
+      state.vehShowAll ? "Show top 15" : `Show all ${list.length} vehicles`));
+  }
+
+  function renderTeams(issues) {
+    const m = new Map();
+    for (const i of issues) for (const t of i.teams) {
+      const e = m.get(t) || { n: 0, high: 0, rca: 0 };
+      e.n++; if (i.severity === "High") e.high++; if (i.rca) e.rca++;
+      m.set(t, e);
+    }
+    const rows = [...m.entries()].sort((a, b) => b[1].n - a[1].n);
+    hbarRows($("team-rows"), rows.map(([t, e]) => ({
+      label: t, value: e.n, valueText: fmt(e.n),
+      tip: () => ({ title: t, rows: [
+        { color: SERIES_1, value: fmt(e.n), label: "issues" },
+        { color: SEV_BY_KEY.High.color, value: fmt(e.high), label: "high severity" },
+        { value: `${pct(e.rca, e.n)}%`, label: "have an RCA" }] }),
+      onclick: t === "Unassigned" ? null : () => { $("f-team").value = t; state.team = t; render(); },
+    })), { empty: "No issues match the current filters." });
+  }
+
+  function renderUsage({ periodStats, vehicles }) {
+    const cats = periodStats.map(x => x.p);
+    const vals = periodStats.map(x => ({ km: Math.round(x.km) }));
+    columnChart($("dist-chart"), cats, [{ key: "km", label: "km driven", color: SERIES_1 }], vals,
+      { height: 230, aria: "Total distance by period", fmtTotal: v => v >= 10000 ? (v / 1000).toFixed(1) + "K" : fmt(v) });
+    $("dist-table").replaceChildren(dataTable(["Period", "km driven", "Vehicles"], periodStats.map(x => [x.p.long, fmt(x.km), fmt(x.total)])));
+    const top = [...vehicles].filter(v => v.km > 0).sort((a, b) => b.km - a.km).slice(0, 10);
+    hbarRows($("top-dist-rows"), top.map(v => ({
+      label: v.nick, value: v.km, valueText: fmt(v.km),
+      tip: () => ({ title: v.nick, rows: [{ color: SERIES_1, value: fmt(v.km) + " km", label: "driven" }, { value: fmt(v.hours) + " h", label: "active time" }, { value: `${v.problem} / ${v.reported}`, label: "problem periods" }] }),
+      onclick: () => openVehicle(v.vin),
+    })), { empty: "No distance recorded in this selection." });
+  }
+
+  // ---------- Vehicle drawer ----------
+  function openVehicle(vin) {
+    hideTip();
+    const ps = PERIODS.filter((p, i) => i >= state.from && i <= state.to && (state.overlap || !p.contained));
+    const snaps = ps.map(p => ({ p, v: p.vehicles.find(x => x.vin === vin) })).filter(x => x.v);
+    if (!snaps.length) return;
+    const latest = snaps[snaps.length - 1].v;
+    $("dr-title").textContent = latest.nick;
+    $("dr-vin").textContent = `${latest.vin} · ${latest.mode || "Unknown type"}`;
+    const body = $("dr-body");
+    body.replaceChildren();
+    const problem = snaps.filter(x => x.v.status === "unhealthy" || x.v.status === "mdm_issue").length;
+    const km = snaps.reduce((a, x) => a + x.v.km, 0);
+    const nIss = snaps.reduce((a, x) => a + x.v.issues.length, 0);
+    body.appendChild(h("div", { class: "facts" },
+      h("div", null, h("small", null, "Problem periods"), h("b", null, `${problem} of ${snaps.length}`)),
+      h("div", null, h("small", null, "Issues reported"), h("b", null, fmt(nIss))),
+      h("div", null, h("small", null, "Distance (range)"), h("b", null, fmt(km) + " km"))));
+    const ver = Object.entries(latest.versions || {}).map(([k, v]) => `${k}: ${v}`).join(" · ");
+    body.appendChild(h("div", { class: "muted", style: "font-size:12px" },
+      latest.location ? `Last location: ${latest.location}` : "", ver ? h("div", null, ver) : null));
+    for (const { p, v } of [...snaps].reverse()) {
+      const card = h("div", { class: "period-card" },
+        h("div", { class: "ph" },
+          h("strong", null, p.long),
+          statusPill(v.status)),
+        h("div", { class: "muted", style: "font-size:12px;margin-top:4px" },
+          `${fmt(v.km)} km · ${v.durationText || "no duration"}`,
+          v.grafana ? " · " : "", v.grafana ? h("a", { href: v.grafana, target: "_blank", rel: "noopener noreferrer" }, "Grafana ↗") : null));
+      for (const is of v.issues) {
+        card.appendChild(h("div", { class: "issue-item" },
+          h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" },
+            h("span", { class: "iname" }, is.name), sevPill(is.severity), h("span", { class: "pill" }, is.component),
+            h("span", { class: "muted", style: "font-size:12px" }, is.teams.join(", "))),
+          is.description && is.description !== is.name ? h("p", null, is.description) : null,
+          is.when || is.occurrences ? h("p", { class: "muted" }, [is.when, is.occurrences].filter(Boolean).join(" · ")) : null,
+          is.rca ? h("p", null, h("span", { class: "lbl" }, "RCA "), is.rca) : null,
+          is.feedback ? h("p", null, h("span", { class: "lbl" }, "Customer feedback "), is.feedback) : null,
+          is.grafana ? h("p", null, h("a", { href: is.grafana, target: "_blank", rel: "noopener noreferrer" }, "View in Grafana ↗")) : null));
+      }
+      if (!v.issues.length) card.appendChild(h("div", { class: "muted", style: "font-size:12px;margin-top:6px" }, "No issues recorded."));
+      body.appendChild(card);
+    }
+    $("drawer-bg").style.display = "block";
+    $("drawer").classList.add("open");
+    $("drawer").setAttribute("aria-hidden", "false");
+    $("dr-close").focus();
+  }
+  function closeDrawer() {
+    $("drawer-bg").style.display = "none";
+    $("drawer").classList.remove("open");
+    $("drawer").setAttribute("aria-hidden", "true");
+  }
+  $("dr-close").addEventListener("click", closeDrawer);
+  $("drawer-bg").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+  // ---------- Filters ----------
+  function fillSelect(sel, options, allLabel) {
+    sel.replaceChildren(h("option", { value: "" }, allLabel), ...options.map(o => h("option", { value: o }, o)));
+  }
+  function setupFilters() {
+    const from = $("f-from"), to = $("f-to");
+    from.replaceChildren(...PERIODS.map((p, i) => h("option", { value: i }, p.long)));
+    to.replaceChildren(...PERIODS.map((p, i) => h("option", { value: i }, p.long)));
+    const all = PERIODS.flatMap(p => p.vehicles.flatMap(v => v.issues));
+    fillSelect($("f-comp"), [...new Set(all.map(i => i.component))].sort(), "All components");
+    fillSelect($("f-sev"), SEVERITY.map(s => s.key).filter(k => all.some(i => i.severity === k)), "All severities");
+    fillSelect($("f-team"), [...new Set(all.flatMap(i => i.teams))].sort(), "All teams");
+    const overlaps = PERIODS.filter(p => p.contained);
+    $("overlap-wrap").classList.toggle("is-hidden", !overlaps.length);
+    if (overlaps.length) $("overlap-text").textContent = `Include overlapping reports (${overlaps.map(p => p.short).join(", ")})`;
+    syncFilters();
+
+    from.addEventListener("change", () => { state.from = +from.value; if (state.from > state.to) state.to = state.from; syncFilters(); render(); });
+    to.addEventListener("change", () => { state.to = +to.value; if (state.to < state.from) state.from = state.to; syncFilters(); render(); });
+    $("f-mode").addEventListener("change", e => { state.mode = e.target.value; render(); });
+    $("f-comp").addEventListener("change", e => { state.comp = e.target.value; render(); });
+    $("f-sev").addEventListener("change", e => { state.sev = e.target.value; render(); });
+    $("f-team").addEventListener("change", e => { state.team = e.target.value; render(); });
+    $("f-overlap").addEventListener("change", e => { state.overlap = e.target.checked; render(); });
+    $("f-reset").addEventListener("click", () => { state = defaultState(); syncFilters(); render(); });
+    let t;
+    $("veh-search").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { state.search = e.target.value; renderVehicles(computeView()); }, 120); });
+
+    document.querySelectorAll("[data-toggle]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.getAttribute("data-toggle");
+      const tbl = $(k + "-table"), chart = $(k + "-chart");
+      const showTable = tbl.classList.contains("is-hidden");
+      tbl.classList.toggle("is-hidden", !showTable);
+      chart.classList.toggle("is-hidden", showTable);
+      btn.textContent = showTable ? "Show chart" : "Show table";
+      if (!showTable) render();
+    }));
+  }
+  function syncFilters() {
+    $("f-from").value = state.from; $("f-to").value = state.to;
+    $("f-mode").value = state.mode; $("f-comp").value = state.comp;
+    $("f-sev").value = state.sev; $("f-team").value = state.team;
+    $("f-overlap").checked = state.overlap; $("veh-search").value = state.search;
+  }
+
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (state) render(); }, 150); });
+
+  // ---------- Boot ----------
+  async function boot() {
+    try {
+      const res = await fetch("/api/reports", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const reports = await res.json();
+      PERIODS = buildModel(Array.isArray(reports) ? reports.filter(r => r && r.vehicles) : []);
+      if (!PERIODS.length) { $("loading").textContent = "No reports with vehicle data found yet. Publish a report from the Owner Portal first."; return; }
+      state = defaultState();
+      setupFilters();
+      $("loading").classList.add("is-hidden");
+      $("app").classList.remove("is-hidden");
+      render();
+    } catch (e) {
+      $("loading").textContent = "Couldn't load reports (" + e.message + "). Make sure the server is running.";
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
